@@ -522,7 +522,18 @@ svg .val{fill:var(--ink);font-weight:600}
 :root:root:root:root .bal.bi .r .small{line-height:1.2}
 @media (max-width:599px){:root:root:root:root .setl>.card{padding:14px 10px}:root:root:root:root .bal.bi{grid-template-columns:36px minmax(0,1fr) max(60px,calc(var(--n,8)*9.4px + 2px));column-gap:6px;padding:9px 8px}:root:root:root:root .vs.bm{font-size:10.5px}:root:root:root:root .bal.bi .who2 b{font-size:15px}:root:root:root:root .bal.bi .amt{font-size:15px}}
 :root:root:root:root .vs.bm{overflow:hidden;min-width:0}
-:root:root:root:root .vs.bm i{font-style:normal;white-space:nowrap}
+:root:root:root:root .vs.bm i{font-style:normal;white-space:nowrap;padding:0 2px}
+:root:root:root:root .vzsp{flex:1 1 0;min-width:0}
+:root:root:root:root .vs.bm.ng{background:rgba(251,113,133,.3);border:1.5px solid #fb7185;color:#fecdd3}
+:root:root:root:root .vs.bm.tk{position:absolute;top:-4px;bottom:-4px;height:auto;width:12px;margin-left:-6px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;z-index:4}
+:root:root:root:root .vs.bm.tk::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:2px;background:#f8fafc;box-shadow:0 0 5px rgba(255,255,255,.55)}
+:root:root:root:root .vs.bm.tk.hl{outline:none;box-shadow:none}
+:root:root:root:root .vs.bm.tk.hl::after{width:3px;left:4.5px;box-shadow:0 0 10px #fff}
+:root:root:root:root .d.ro{background:rgba(251,113,133,.3);border:1.5px solid #fb7185;box-sizing:border-box}
+:root:root:root:root .d.tkd{background:#f8fafc;width:3px;border-radius:2px}
+:root:root:root:root .vztip{white-space:pre-line}
+:root:root:root:root .bal.bi .r.nx{cursor:pointer}
+:root:root:root:root .bal.bi .r.nx.hl .amt{text-shadow:0 0 12px currentColor}
 :root:root:root:root .vzt.bmb{height:34px}
 :root:root:root:root .vs.bm.slotl{background:rgba(45,212,191,.1);border:1.5px dashed #2dd4bf;color:#99f6e4;box-shadow:0 0 14px rgba(45,212,191,.18)}
 :root:root:root:root .d.dcy{background:transparent;border:1.5px dashed #cbd5e1;box-sizing:border-box}
@@ -911,12 +922,12 @@ function fitLabels(){document.querySelectorAll('.vs.bm').forEach(b=>{const i=b.q
 window.addEventListener('resize',fitLabels);
 function vzApply(root,pk,anchor){
   if(!root)return;
-  root.querySelectorAll('.vs.bm.hl').forEach(e=>e.classList.remove('hl'));
+  root.querySelectorAll('.vs.bm.hl,.nx.hl').forEach(e=>e.classList.remove('hl'));
   const tip=root.querySelector('#vzx'),svg=root.querySelector('#vzarr');
   if(svg)svg.innerHTML='';
   if(tip)tip.hidden=true;
   if(!pk||!tip)return;
-  const els=[...root.querySelectorAll('.vs.bm[data-pk="'+pk+'"]')];
+  const els=[...root.querySelectorAll('.vs.bm[data-pk="'+pk+'"],.nx[data-pk="'+pk+'"]')];
   if(!els.length)return;
   els.forEach(e=>e.classList.add('hl'));
   const cr=root.getBoundingClientRect(),W=cr.width;
@@ -926,8 +937,8 @@ function vzApply(root,pk,anchor){
   const tw=Math.min(290,W-16);tip.style.width=tw+'px';
   tip.style.left=Math.max(8,Math.min(W-tw-8,(a.l+a.r)/2-tw/2))+'px';
   const th=tip.offsetHeight,bl=root.querySelectorAll('.bal.bi');let y=a.t-th-8;if(bl.length)y=rel(bl[bl.length-1]).b+6;else if(y<4)y=a.b+8;tip.style.top=y+'px';
-  if((pk==='st'||pk==='l')&&els.length===2&&svg){
-    const src=els.find(e=>e.classList.contains('mv')||e.classList.contains('nt')),dst=els.find(e=>e!==src);
+  if(pk==='st'&&svg){
+    const src=els.find(e=>e.classList.contains('mv')),dst=els.find(e=>e.classList.contains('slot'));
     if(src&&dst){
       const S=rel(src),D=rel(dst),up=D.t<S.t,y0=up?S.t:S.b,y1=up?D.b:D.t,x0=(S.l+S.r)/2,x1=(D.l+D.r)/2,ym=(y0+y1)/2,d=up?1:-1;
       const col=(src.style.getPropertyValue('--c')||'#2dd4bf').trim();
@@ -939,7 +950,7 @@ ST.vzSel='';
 const vzDef='';
 function bms(w,cls,lab,info,col,pk){
   if(!(w>0.05))return '';
-  return '<button type="button" class="vs bm '+cls+(ST.vzSel===pk?' hl':'')+'" style="width:'+w+'%'+(col?';--c:'+col:'')+'" data-a="vzpick" data-pk="'+pk+'" data-info="'+esc(info)+'" aria-label="'+esc(info)+'">'+(w>=11&&lab?'<i>'+esc(lab)+'</i>':'')+'</button>';
+  return '<button type="button" class="vs bm '+cls+(ST.vzSel===pk?' hl':'')+'" style="width:'+w+'%'+(col?';--c:'+col:'')+'" data-a="vzpick" data-pk="'+pk+'" data-info="'+esc(info)+'" aria-label="'+esc(info)+'">'+(w>=5&&lab?'<i>'+esc(lab)+'</i>':'')+'</button>';
 }
 // One bar per person (2 people): shared first, then loans. Draws only the numbers the app already has.
 function balBars(s){
@@ -947,27 +958,36 @@ function balBars(s){
   const A=s.people[0],B=s.people[1],a=A.shared,b=B.shared,LA=r2(A.given+A.made),LB=r2(B.given+B.made);
   const diff=r2(Math.abs(b-a)),half=r2(diff/2),low=Math.min(a,b),high=Math.max(a,b);
   const ld=r2(Math.abs(LB-LA)),lowL=Math.min(LA,LB),highL=Math.max(LA,LB);
-  const sc=high+highL;if(sc<0.005)return null;
+  const sh=high>=0.005,ln=highL>=0.005;if(!sh&&!ln)return null;
+  const SW=sh&&ln?66:sh?100:0,LW=sh&&ln?34:ln?100:0;
   const hi=a>=b?A:B,big=LA>=LB?A:B,seg={};
+  const sw=v=>SW*v/high,lw=v=>LW*v/highL,lo=hi===A?B:A,lb=big===A?B:A;
+  const shMsg=hi.name+' paid '+$m(diff)+' more than '+lo.name+', so '+lo.name+' pays '+hi.name+' '+$m(half)+', which is half of the difference.';
+  const lnMsg=ld>=0.005?big.name+' lent '+$m(highL)+(lowL>=0.005?' while '+lb.name+' lent '+$m(lowL):' and '+lb.name+' lent nothing')+', so '+lb.name+' pays '+big.name+' '+$m(ld)+'.':'Both lent '+$m(highL)+', so the loans cancel out.';
+  const tkS=diff>=0.005&&sh?'<span class="vs bm tk" style="left:'+(sw(low+half))+'%" data-a="vzpick" data-pk="tkS" data-info="'+esc('Fair share '+$m(r2(low+half))+' each: the point where both people have paid an even share of the Shared costs.')+'"></span>':'';
+  const tkL=lowL>=0.005&&ld>=0.005?'<span class="vs bm tk" style="left:'+(100-lw(lowL))+'%" data-a="vzpick" data-pk="tkL" data-info="'+esc('Matched loans '+$m(lowL)+': both sent each other this much, so it cancels. What sticks out past this line is the net loan.')+'"></span>':'';
   [A,B].forEach(X=>{const o=X===A?B:A;let h='';
-    if(low>=0.005)h+=bms(100*low/sc,'pf',cf(low),'Matching spend: both paid at least '+$m(low)+' for Shared, so this part is already even.',pcol(X.id),'m');
-    if(diff>=0.005){
-      if(X===hi){
-        h+=bms(100*half/sc,'lt',cf(half),'Stays with '+X.name+': half of the extra ('+$m(half)+') is '+X.name+"'s own share of it.",pcol(X.id),'s');
-        h+=bms(100*half/sc,'mv',cf(half)+' →',X.name+' paid '+$m(diff)+' more than '+o.name+'. Half of that ('+$m(half)+') moves onto '+o.name+"'s bar so both end equal at "+$m(r2(low+half))+'.',pcol(X.id),'st');
-      }else h+=bms(100*half/sc,'slot','+'+cf(half),o.name+' paid '+$m(diff)+' more than '+X.name+'. Half ('+$m(half)+') lands here: '+X.name+' owes '+o.name+' '+$m(half)+' for shared costs.',pcol(hi.id),'st');
-    }
-    if(highL>=0.005){
-      if(lowL>=0.005)h+=bms(100*lowL/sc,'cn','cancels','Loans cancel: both sent each other '+$m(lowL)+', so that part cancels out.',null,'c');
-      if(ld>=0.005){
-        if(X===big)h+=bms(100*ld/sc,'nt',cf(ld)+' →',X.name+' lent '+$m(ld)+' more than '+o.name+'. That net loan goes to '+o.name+' and is owed in full (loans are not split 50/50).',null,'l');
-        else h+=bms(100*ld/sc,'slotl','+'+cf(ld),o.name+' lent '+$m(ld)+' more than '+X.name+'. The net loan lands here: '+X.name+' owes '+o.name+' all '+$m(ld)+'.',null,'l');
+    if(sh){
+      if(low>=0.005)h+=bms(sw(low),'pf',cf(low),'Matching spend: both paid at least '+$m(low)+' for Shared, so this part is already even.',pcol(X.id),'m');
+      if(diff>=0.005){
+        if(X===hi){
+          h+=bms(sw(half),'lt',cf(half),shMsg,pcol(X.id),'st');
+          h+=bms(sw(half),'mv',cf(half)+' →',shMsg,pcol(X.id),'st');
+        }else h+=bms(sw(half),'slot','+'+cf(half),shMsg,pcol(hi.id),'st');
       }
     }
-    seg[X.id]='<div class="vzt bmt bmb">'+h+'</div>';
+    if(ln){
+      h+='<span class="vzsp"></span>';
+      if(ld>=0.005)h+=bms(lw(ld),X===big?'nt':'ng',(X===big?'+':'-')+cf(ld),lnMsg,null,'l');
+      if(lowL>=0.005)h+=bms(lw(lowL),'cn',cf(lowL),lnMsg,null,'l');
+    }
+    seg[X.id]='<div class="vzt bmt bmb">'+h+tkS+tkL+'</div>';
   });
-  const legend='<div class="vzlg"><span><i class="d sq"></i>Shared paid</span><span><i class="d hat"></i>Half that moves</span><span><i class="d dcy"></i>Half lands here</span><span><i class="d cn"></i>Loans cancel</span><span><i class="d tl"></i>Net loan</span><span><i class="d dtl"></i>Loan lands here</span></div><svg class="vzarr" id="vzarr"></svg><div class="vztip" id="vzx" hidden></div>';
-  return {seg:seg,legend:legend,sharedFlow:r2((b-a)/2),loanFlow:r2(LB-LA)};
+  const legend='<div class="vzlg"><span><i class="d sq"></i>Shared paid</span><span><i class="d hat"></i>Half that moves</span><span><i class="d dcy"></i>Half lands here</span><span><i class="d cn"></i>Loans cancel</span><span><i class="d tl"></i>Owed to</span><span><i class="d ro"></i>Owes</span><span><i class="d tkd"></i>Fair share / matched</span></div><svg class="vzarr" id="vzarr"></svg><div class="vztip" id="vzx" hidden></div>';
+  const sf=r2((b-a)/2),lf=r2(LB-LA),tot=r2(sf+lf);
+  const pl=v=>Math.abs(v)<0.005?null:(v>0?A.name+' pays '+B.name:B.name+' pays '+A.name)+' '+$m(Math.abs(v));
+  const net='Shared: '+(pl(sf)||'even')+'\nLoans: '+(pl(lf)||(ln?'even':'none'))+'\nFinal: '+(pl(tot)||'all settled');
+  return {seg:seg,legend:legend,sharedFlow:sf,loanFlow:lf,net:net};
 }
 function chart(items){
   const m0=Math.max(1,...items.map(i=>i.v)),p=Math.pow(10,Math.floor(Math.log10(m0))),q=m0/p,max=(q<=1?1:q<=2?2:q<=5?5:10)*p;
@@ -1019,7 +1039,7 @@ function setView(){
   const amN=Math.max(6,...s.people.map(p=>((p.bal>0.005?'+':'')+$m(p.bal)).length));
   const bal=s.people.map(p=>{
     const st=p.bal>0.005?'Gets back':p.bal<-0.005?'Owes':'Settled';
-    return '<div class="bal'+(bb?' bi':'')+' '+(p.bal>0.005?'pos':p.bal<-0.005?'neg':'')+'"'+(bb?' style="--n:'+amN+'"':'')+'><div class="who2"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(bb?'':'<span class="small muted">Paid '+$m(p.shared)+' for Shared, share '+$m(s.share)+(p.net?', loans and repayments '+$m(p.net):'')+'</span>')+'</div><div class="r"><div class="amt">'+(p.bal>0.005?'+':'')+$m(p.bal)+'</div><div class="small muted">'+st+'</div></div>'+(bb?'<div class="bmwrap">'+bb.seg[p.id]+'</div>':'')+'</div>';
+    return '<div class="bal'+(bb?' bi':'')+' '+(p.bal>0.005?'pos':p.bal<-0.005?'neg':'')+'"'+(bb?' style="--n:'+amN+'"':'')+'><div class="who2"><b title="'+esc(p.name)+'">'+esc(p.name)+'</b>'+(bb?'':'<span class="small muted">Paid '+$m(p.shared)+' for Shared, share '+$m(s.share)+(p.net?', loans and repayments '+$m(p.net):'')+'</span>')+'</div><div class="r'+(bb?' nx" data-a="vzpick" data-pk="net" data-info="'+esc(bb.net):'')+'"><div class="amt">'+(p.bal>0.005?'+':'')+$m(p.bal)+'</div><div class="small muted">'+st+'</div></div>'+(bb?'<div class="bmwrap">'+bb.seg[p.id]+'</div>':'')+'</div>';
   }).join('')+(bb?bb.legend:'');
   const mk=ST.month,rec=months()[mk],paid=!!(rec&&rec.paid),L=lockOf(mk);
   const fMD=d=>MON[+d.slice(5,7)-1]+' '+(+d.slice(8));
@@ -1034,7 +1054,7 @@ function setView(){
   const partRange=hasEarly?'<div class="small muted">Part '+partN+' covers '+fMD(addDay(rec.through))+' to '+fMD(lastDay(mk))+'. It starts again from zero.</div>':'';
   const viaNote=(rec&&rec.via)?'<div class="small muted">This month was paid together with the early settlement of '+mLabel(rec.via)+'.</div>':'';
   const pays=paid?'<div class="muted">Marked paid on '+fTime(rec.paidAt)+' by '+esc(nameOf(rec.paidBy))+'. Who paid whom is recorded in the Summary tab, month by month.</div>':s.transfers.length?s.transfers.map(t=>'<div class="pay"><b>'+esc(nameOf(t.from))+'</b><span class="arrow">pays</span><b>'+esc(nameOf(t.to))+'</b><span class="amt">'+$m(t.amt)+'</span></div>').join(''):'<div class="muted">Nothing to pay'+(hasEarly?' in part '+partN+' yet':' this month')+'.</div>';
-  const setTip='<b>Balance</b> = paid for Shared, minus your equal share, plus loans you gave and repayments you made, minus loans and repayments you received. Personal expenses are not included.<br>Each bar under a name shows how that balance is built: shared costs first (the extra of the higher spender is cut in half and half moves to the other bar), then loans (the smaller loan cancels part of the larger and the rest is owed in full). Dashed pieces are where amounts land. With 2 people the amount to pay is the balance shown in each box. <b>Paid</b> switch: '+(hasEarly?'switch on when part '+partN+' is settled. This locks the remaining entries in '+mLabel(mk)+'. Earlier parts stay as they are.':'switch on when settled. This locks every entry in '+mLabel(mk)+'.')+' Switching it off needs the admin code.'+(L==='auto'&&!paid?'<br>Entries are already locked automatically. Paid also records who paid whom in the Summary.':'')+(paid?'':'<br><b>Settle early:</b> pay earlier unsettled months, and this month up to a date you choose, in one payment.');
+  const setTip='<b>Balance</b> = paid for Shared, minus your equal share, plus loans you gave and repayments you made, minus loans and repayments you received. Personal expenses are not included.<br>Each bar under a name shows how that balance is built: shared costs grow from the left (the extra of the higher spender is cut in half and half moves to the other bar, dashed piece), loans grow from the right (the matching part cancels, the rest is +owed to one and -owes for the other, in full). White ticks mark the fair share and the matched loans. With 2 people the amount to pay is the balance shown in each box. <b>Paid</b> switch: '+(hasEarly?'switch on when part '+partN+' is settled. This locks the remaining entries in '+mLabel(mk)+'. Earlier parts stay as they are.':'switch on when settled. This locks every entry in '+mLabel(mk)+'.')+' Switching it off needs the admin code.'+(L==='auto'&&!paid?'<br>Entries are already locked automatically. Paid also records who paid whom in the Summary.':'')+(paid?'':'<br><b>Settle early:</b> pay earlier unsettled months, and this month up to a date you choose, in one payment.');
   const dis=ST.readOnly?' disabled':'';
   const acts='<div class="cact">'+swHTML(paid,'data-c="paid"','Paid')+'</div>';
   const btnRow=paid?'':'<div class="row payact"><button class="btn sm" data-a="copysettle">Copy as text</button>'+(L===''?'<button class="btn sm pri" data-a="earlyui"'+dis+'>Settle early</button>':'')+'</div>';
@@ -1105,7 +1125,7 @@ function moreView(){
     '<div class="card">'+chead('Descriptions','Quick picks for the Description box when you add an entry. You can still type anything you like.')+'<div class="cats">'+cats+'</div><div class="prow"><label class="field"><span>New description</span><input type="text" id="descNew" maxlength="40"></label><button class="btn sm" data-a="descadd">Add</button></div></div>'+
     '<div class="card">'+chead('Backup',(ST.db&&!ST.sample?'Your data syncs through your Google sign-in, so everyone on the allowed list sees the same data on every device. A backup file is still a good habit.':'Sync is off right now, so data is saved only in this browser. Sync is paused (offline or not signed in). It resumes when you are back online.')+'<br><b>Show backup code</b> lets you copy the backup as text when saving a file is not possible.')+
     '<div class="row"><button class="btn" data-a="backup">Save backup (JSON)</button><button class="btn" data-a="bkshow">Show backup code</button><button class="btn" data-a="csv">Export for Excel (CSV)</button><button class="btn" data-a="restoreui">Restore from backup</button></div></div>'+
-    '<div class="foot">Entries, edits and who made them are stored per expense. Deleted entries stay in History and can be restored.<br>App v27 web'+(window.APP_USER?' \u00b7 '+esc(window.APP_USER):'')+' \u00b7 <button class="linkbtn" data-a="signout">Sign out</button></div>';
+    '<div class="foot">Entries, edits and who made them are stored per expense. Deleted entries stay in History and can be restored.<br>App v30 web'+(window.APP_USER?' \u00b7 '+esc(window.APP_USER):'')+' \u00b7 <button class="linkbtn" data-a="signout">Sign out</button></div>';
 }
 function view(){
   if(ST.tab==='sum')return sumView();
@@ -1526,8 +1546,8 @@ function chg(c,el){
 let tipT=null;
 function closeTip(){document.querySelectorAll('.tippop.show').forEach(t=>t.classList.remove('show'));document.querySelectorAll('.tipbtn[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));clearTimeout(tipT)}
 document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('.tipbtn');if(tb){const pop=tb.parentElement.querySelector('.tippop'),on=pop&&!pop.classList.contains('show');closeTip();if(on){pop.classList.add('show');tb.setAttribute('aria-expanded','true');tipT=setTimeout(closeTip,12000)}return}if(!(e.target.closest&&e.target.closest('.tippop')))closeTip()},true);
-document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.vs.bm');if(t)vzApply(t.closest('.card'),t.dataset.pk,t)});
-document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.vs.bm');if(t)vzApply(t.closest('.card'),ST.vzSel)});
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.vs.bm,.nx');if(t)vzApply(t.closest('.card'),t.dataset.pk,t)});
+document.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('.vs.bm,.nx');if(t)vzApply(t.closest('.card'),ST.vzSel)});
 document.addEventListener('click',e=>{
   if(e.target.id==='mbg'){if(MODAL&&!MODAL.locked)closeModal();return}
   const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
