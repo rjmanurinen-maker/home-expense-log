@@ -1124,8 +1124,8 @@ function moreView(){
     '<div class="lcgrid"><label class="field"><span>Lock after month end</span><select data-c="grace">'+[0,1,3,5,7,10].map(d=>'<option value="'+d+'"'+(d===gDays()?' selected':'')+'>'+(d===0?'Right away':d+' day'+(d>1?'s':''))+'</option>').join('')+'</select></label><label class="field"><span>Currency symbol</span><input type="text" data-c="cur" value="'+esc(cur())+'" maxlength="4"></label><button class="btn sm" data-a="adminset">'+(ST.settings.adminPin?'Admin code on':'Set admin code')+'</button></div></div>'+
     '<div class="card">'+chead('Descriptions','Quick picks for the Description box when you add an entry. You can still type anything you like.')+'<div class="cats">'+cats+'</div><div class="prow"><label class="field"><span>New description</span><input type="text" id="descNew" maxlength="40"></label><button class="btn sm" data-a="descadd">Add</button></div></div>'+
     '<div class="card">'+chead('Backup',(ST.db&&!ST.sample?'Your data syncs through your Google sign-in, so everyone on the allowed list sees the same data on every device. A backup file is still a good habit.':'Sync is off right now, so data is saved only in this browser. Sync is paused (offline or not signed in). It resumes when you are back online.')+'<br><b>Show backup code</b> lets you copy the backup as text when saving a file is not possible.')+
-    '<div class="row"><button class="btn" data-a="backup">Save backup (JSON)</button><button class="btn" data-a="bkshow">Show backup code</button><button class="btn" data-a="csv">Export for Excel (CSV)</button><button class="btn" data-a="restoreui">Restore from backup</button></div></div>'+
-    '<div class="foot">Entries, edits and who made them are stored per expense. Deleted entries stay in History and can be restored.<br>App v30 web'+(window.APP_USER?' \u00b7 '+esc(window.APP_USER):'')+' \u00b7 <button class="linkbtn" data-a="signout">Sign out</button></div>';
+    '<div class="row"><button class="btn" data-a="backup">Save backup (JSON)</button><button class="btn" data-a="bkmail">Email</button><button class="btn" data-a="bkshow">Show backup code</button><button class="btn" data-a="csv">Export for Excel (CSV)</button><button class="btn" data-a="restoreui">Restore from backup</button></div></div>'+
+    '<div class="foot">Entries, edits and who made them are stored per expense. Deleted entries stay in History and can be restored.<br>App v31 web'+(window.APP_USER?' \u00b7 '+esc(window.APP_USER):'')+' \u00b7 <button class="linkbtn" data-a="signout">Sign out</button></div>';
 }
 function view(){
   if(ST.tab==='sum')return sumView();
@@ -1401,6 +1401,23 @@ async function giveFile(filename,data){
   }
   openExport(data,filename);
 }
+function bkMailUrl(kind){
+  const su='Home Expense backup '+todayStr(),bo='Home Expense backup from '+todayStr()+'.\n\nAttach the saved file home-expense-backup-'+todayStr()+'.json to this email, or paste the backup code below.\nTo restore: More > Restore from backup.\n';
+  return kind==='gmail'?'https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(bo):'mailto:?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(bo);
+}
+function bkFile(){return new File([backupText()],'home-expense-backup-'+todayStr()+'.json',{type:'application/json'})}
+function openMailBackup(){
+  let canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[bkFile()]}))}catch(e){}
+  showModal('<h2>Email</h2><p class="muted small">Saves the backup file and opens a Gmail draft. Attach the saved file to the email.</p>'+
+    '<div style="display:grid;gap:10px">'+
+    (canShare?'<button class="btn pri block" data-a="bkshare">Share backup file (pick Gmail)</button>':'')+
+    '<button class="btn'+(canShare?'':' pri')+' block" data-a="bkgo">Save backup file</button>'+
+    '<button class="btn block sm" data-a="mclose">Close</button></div>');
+}
+async function shareBackup(){
+  try{await navigator.share({files:[bkFile()],title:'Home Expense backup '+todayStr()});closeModal()}
+  catch(e){if(!e||e.name!=='AbortError')toast('Sharing did not work. Use Save backup file.')}
+}
 function backupText(){return JSON.stringify({app:'home-expense-log',v:1,exportedAt:new Date().toISOString(),data:{settings:ST.settings,expenses:list()}})}
 function openRestore(){
   showModal('<h2>Restore from backup</h2><p class="muted small">Puts back everything in the backup file. Entries with the same ID are overwritten and other entries are kept. People and categories come from the backup.</p>'+
@@ -1512,6 +1529,9 @@ async function act(a,el){
       if(f&&v!=null){f.value=v;const pk=document.getElementById('picks');if(pk)pk.innerHTML=picksHTML(v)}
       break}
     case 'hmore':ST.histN+=60;render();break;
+    case 'bkgo':{try{window.open(bkMailUrl('gmail'),'_blank','noopener')}catch(e){}await giveFile('home-expense-backup-'+todayStr()+'.json',backupText());break}
+    case 'bkmail':openMailBackup();break;
+    case 'bkshare':await shareBackup();break;
     case 'backup':await giveFile('home-expense-backup-'+todayStr()+'.json',backupText());break;
     case 'csv':await giveFile('home-expenses-'+todayStr()+'.csv',toCsv(list(),nameOf,fTime));break;
     case 'restoreui':openRestore();break;
